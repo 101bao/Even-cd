@@ -27,6 +27,11 @@ jobs:
         uses: actions/configure-pages@v5
         with:
           enablement: true
+      - name: Assemble Habit Tracker page
+        run: |
+          cat habit-app-payload/part-*.txt | base64 --decode | gzip --decompress > chuoi-thoi-quen.html
+          test -s chuoi-thoi-quen.html
+          rm -rf habit-app-payload
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
