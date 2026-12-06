@@ -1,4 +1,4 @@
-name: Deploy Event Countdown to GitHub Pages
+name: Deploy Unified Habit Workspace to GitHub Pages
 
 on:
   push:
@@ -27,15 +27,16 @@ jobs:
         uses: actions/configure-pages@v5
         with:
           enablement: true
-      - name: Assemble Habit Tracker page
+      - name: Assemble and integrate unified workspace
         run: |
           cat habit-app-payload/part-*.txt | base64 --decode | gzip --decompress > chuoi-thoi-quen.html
           test -s chuoi-thoi-quen.html
-          rm -rf habit-app-payload
-      - name: Integrate native countdown and shared cloud sync
-        run: |
-          printf '%s' '${scriptB64}' | base64 --decode | gzip --decompress > /tmp/integrate_countdown.py
+          base64 --decode scripts/integrate_countdown.py.gz.b64 | gzip --decompress > /tmp/integrate_countdown.py
           python /tmp/integrate_countdown.py
+          test -s index.html
+          grep -q 'countdown_events: eventSnapshot' index.html
+          rm -f chuoi-thoi-quen.html scripts/integrate_countdown.py.gz.b64
+          rm -rf habit-app-payload
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
